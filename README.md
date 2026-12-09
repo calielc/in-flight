@@ -36,7 +36,7 @@
 ## Features
 
 - One calendar, "Flights", where you add, edit and delete flights, and where you see them.
-- One device for each person, named "Anna flight" for a person called Anna.
+- One device for each person, named "Anna current flight" for a person called Anna.
 - A `device_tracker` that shows where the plane is while the person is in it.
 - Sensors for the status, the airports, the times, the delay, the progress, the terminal, the gate and the baggage belt.
 - Events when the plane leaves the gate, takes off, lands and reaches the gate, and when the arrival time moves.
@@ -176,18 +176,18 @@ Each person has a device with these entities. The names below are for a person c
 
 | Entity | State | Attributes |
 | --- | --- | --- |
-| `device_tracker.anna_flight` | The position of the plane, only from leaving the gate until about 30 minutes after landing. Unknown at other times, so `person` uses the phone. | `flight`, `from`, `to`, `altitude`, `ground_speed` |
-| `sensor.anna_flight_flight_number` | The flight number | |
-| `sensor.anna_flight_status` | `scheduled`, `left_gate`, `in_air`, `landed`, `arrived` or `cancelled` | |
-| `sensor.anna_flight_origin` | The IATA code of the departure airport | `name`, `city`, `country`, `country_code`, `latitude`, `longitude`, `time_zone` |
-| `sensor.anna_flight_destination` | The IATA code of the arrival airport | The same attributes |
-| `sensor.anna_flight_departure` | The best known departure time: real, then estimated, then scheduled | |
-| `sensor.anna_flight_arrival` | The best known arrival time | |
-| `sensor.anna_flight_delay` | The delay in minutes, from the arrival time, or the departure time when there is no arrival time | |
-| `sensor.anna_flight_progress` | 0 to 100. Based on time while the plane is in the air. | |
-| `sensor.anna_flight_terminal` | The next terminal the person passes | |
-| `sensor.anna_flight_gate` | The next gate | |
-| `sensor.anna_flight_baggage_belt` | The next baggage belt | |
+| `device_tracker.anna_current_flight` | The position of the plane, only from leaving the gate until about 30 minutes after landing. Unknown at other times, so `person` uses the phone. | `flight`, `from`, `to`, `altitude`, `ground_speed` |
+| `sensor.anna_current_flight_flight_number` | The flight number | |
+| `sensor.anna_current_flight_status` | `scheduled`, `left_gate`, `in_air`, `landed`, `arrived` or `cancelled` | |
+| `sensor.anna_current_flight_origin` | The IATA code of the departure airport | `name`, `city`, `country`, `country_code`, `latitude`, `longitude`, `time_zone` |
+| `sensor.anna_current_flight_destination` | The IATA code of the arrival airport | The same attributes |
+| `sensor.anna_current_flight_departure` | The best known departure time: real, then estimated, then scheduled | |
+| `sensor.anna_current_flight_arrival` | The best known arrival time | |
+| `sensor.anna_current_flight_delay` | The delay in minutes, from the arrival time, or the departure time when there is no arrival time | |
+| `sensor.anna_current_flight_progress` | 0 to 100. Based on time while the plane is in the air. | |
+| `sensor.anna_current_flight_terminal` | The next terminal the person passes | |
+| `sensor.anna_current_flight_gate` | The next gate | |
+| `sensor.anna_current_flight_baggage_belt` | The next baggage belt | |
 
 The terminal, the gate and the baggage belt are those of the departure airport before take-off, and those of the arrival airport after take-off.
 
@@ -270,7 +270,7 @@ automation:
 ```yaml
 type: map
 entities:
-  - entity: device_tracker.anna_flight
+  - entity: device_tracker.anna_current_flight
     label_mode: name
 hours_to_show: 12
 ```
@@ -281,10 +281,10 @@ hours_to_show: 12
 template:
   - sensor:
       - name: Anna in the air
-        state: "{{ is_state('sensor.anna_flight_status', 'in_air') }}"
+        state: "{{ is_state('sensor.anna_current_flight_status', 'in_air') }}"
         attributes:
-          arrives: "{{ states('sensor.anna_flight_arrival') }}"
-          delay: "{{ states('sensor.anna_flight_delay') }}"
+          arrives: "{{ states('sensor.anna_current_flight_arrival') }}"
+          delay: "{{ states('sensor.anna_current_flight_delay') }}"
 ```
 
 ### Fetch the bags
@@ -294,7 +294,7 @@ automation:
   - alias: Anna is at the baggage belt
     triggers:
       - trigger: state
-        entity_id: sensor.anna_flight_baggage_belt
+        entity_id: sensor.anna_current_flight_baggage_belt
     conditions:
       - condition: template
         value_template: "{{ trigger.to_state.state not in ['unknown', 'unavailable'] }}"

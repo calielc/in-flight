@@ -54,7 +54,7 @@ async def test_add_flight_checks_the_input(hass: HomeAssistant) -> None:
     fr24.uninstall()
     await hass.async_block_till_done()
     await fails(hass, "add_flight", "flightradar24_not_ready", person=ANNA, flight="QR168")
-    assert state(hass, "sensor.anna_flight_flight_number") == "unavailable"  # Flightradar24 is gone
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "unavailable"  # Flightradar24 is gone
 
 
 async def test_add_flight_with_a_date_needs_no_flightradar24(hass: HomeAssistant) -> None:
@@ -74,7 +74,7 @@ async def test_add_flight_without_a_date_uses_the_next_one(hass: HomeAssistant, 
     assert leg.scheduled == ts(20)
     # It leaves in 20 hours: tracking was only for the look-up, and starts again three hours before.
     assert fr24.added == ["QR168"] and fr24.removed == ["QR168"]
-    assert state(hass, "sensor.anna_flight_flight_number") == "QR168"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "QR168"
     await advance(hass, freezer, hours=16)
     assert fr24.added == ["QR168"]
     await advance(hass, freezer, hours=1, minutes=5)
@@ -117,7 +117,7 @@ async def test_remove_flight(hass: HomeAssistant) -> None:
     assert err.translation_placeholders == {"flight": "QR168", "dates": "2026-12-10, 2026-12-12"}
     result = await call(hass, "remove_flight", person=ANNA, flight="qr168", date="2026-12-10")
     assert result["removed"] is True
-    assert state(hass, "sensor.anna_flight_flight_number") == "unknown"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "unknown"
     assert fr24.removed == ["QR168"]  # the other date still waits, so nothing is tracked now
     result = await call(hass, "remove_flight", person=ANNA, flight="QR168")  # the only one left
     assert result["date"] == "2026-12-12" and not entry.runtime_data.legs
@@ -130,7 +130,7 @@ async def test_set_current_flight_replaces_the_current_one(hass: HomeAssistant) 
     second = make_flight("QR2", departure=ts(30), hours=3, origin="BBB", destination="CCC")
     fr24.offer(first, second)
     await call(hass, "add_flight", person=ANNA, flight="QR1", date="2026-12-10")
-    assert state(hass, "sensor.anna_flight_flight_number") == "QR1"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "QR1"
 
     await fails(hass, "set_current_flight", "not_a_traveler", person="person.bob", flight="QR2")
     await fails(hass, "set_current_flight", "invalid_flight", person=ANNA, flight="x")
@@ -138,7 +138,7 @@ async def test_set_current_flight_replaces_the_current_one(hass: HomeAssistant) 
     result = await call(hass, "set_current_flight", person=ANNA, flight="qr2")
     assert result["flight"] == "QR2" and result["date"] == "2026-12-11" and result["status"] == "scheduled"
     # QR2 leaves in 30 hours: it is followed anyway, and the old flight is cleared for Anna.
-    assert state(hass, "sensor.anna_flight_flight_number") == "QR2"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "QR2"
     assert entry.runtime_data.legs["person.anna|QR1|2026-12-10"].cleared
     assert fr24.added == ["QR1", "QR9", "QR2"]  # QR9 was asked for and is not known
     # Setting the same flight again changes nothing.
@@ -152,12 +152,12 @@ async def test_set_current_flight_for_a_flight_in_the_air(hass: HomeAssistant) -
     fr24.offer(make_flight(departure=ts(-4), time_real_departure=ts(-4), altitude=35000, latitude=45.0, longitude=10.0))
     result = await call(hass, "set_current_flight", person=ANNA, flight="QR168")
     assert result["status"] == "in_air"
-    assert state(hass, "device_tracker.anna_flight") == "not_home"
-    assert hass.states.get("device_tracker.anna_flight").attributes["latitude"] == 45.0
+    assert state(hass, "device_tracker.anna_current_flight") == "not_home"
+    assert hass.states.get("device_tracker.anna_current_flight").attributes["latitude"] == 45.0
     # Erik joins the same flight: one tracking for both.
     await call(hass, "set_current_flight", person=ERIK, flight="QR168")
     assert fr24.added == ["QR168"]
-    assert state(hass, "sensor.erik_flight_status") == "in_air"
+    assert state(hass, "sensor.erik_current_flight_status") == "in_air"
 
 
 async def test_set_current_flight_too_far(hass: HomeAssistant) -> None:
@@ -176,18 +176,18 @@ async def test_clear_current_flight(hass: HomeAssistant, freezer: FrozenDateTime
     await call(hass, "add_flight", person=ERIK, flight="QR168", date="2026-12-10")
     result = await call(hass, "clear_current_flight", person=ANNA)
     assert result["cleared"] == "QR168"
-    assert state(hass, "sensor.anna_flight_flight_number") == "unknown"
-    assert state(hass, "sensor.erik_flight_flight_number") == "QR168"  # Erik keeps it
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "unknown"
+    assert state(hass, "sensor.erik_current_flight_flight_number") == "QR168"  # Erik keeps it
     assert fr24.removed == []  # Erik still needs it
     # It stays cleared, and the record stays so that nothing adds it again.
     assert entry.runtime_data.legs["person.anna|QR168|2026-12-10"].cleared
     await advance(hass, freezer, minutes=30)
-    assert state(hass, "sensor.anna_flight_flight_number") == "unknown"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "unknown"
     result = await call(hass, "clear_current_flight", person=ERIK)
     assert result["cleared"] == "QR168" and fr24.removed == ["QR168"]
     # Adding it again on purpose follows it again.
     await call(hass, "add_flight", person=ANNA, flight="QR168", date="2026-12-10")
-    assert state(hass, "sensor.anna_flight_flight_number") == "QR168"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "QR168"
 
 
 async def test_actions_need_a_loaded_entry(hass: HomeAssistant) -> None:

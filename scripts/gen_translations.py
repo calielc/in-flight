@@ -50,7 +50,7 @@ S: dict[str, tuple[str, str, str, str]] = {
         "O In Flight já está configurado. Só é possível uma entrada.",
         "In Flight är redan konfigurerat. Bara en post är möjlig.",
     ),
-    "device": ("{name} flight", "Vlucht van {name}", "Voo de {name}", "{name}s flyg"),
+    "device": ("{name} current flight", "Huidige vlucht van {name}", "Voo atual de {name}", "{name}s aktuella flyg"),
     "flights": ("Flights", "Vluchten", "Voos", "Flyg"),
     "flight_number": ("Flight number", "Vluchtnummer", "Número do voo", "Flygnummer"),
     "status": ("Status", "Status", "Status", "Status"),

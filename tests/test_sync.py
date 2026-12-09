@@ -52,7 +52,7 @@ async def test_adding_is_retried_only_every_ten_minutes(hass: HomeAssistant, fre
     fr24.offer(make_flight(departure=ts(5)))
     await advance(hass, freezer, minutes=10)
     assert fr24.added == ["QR168"]
-    assert state(hass, "sensor.anna_flight_flight_number") == "QR168"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "QR168"
 
 
 async def test_only_flights_that_we_added_are_removed(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -110,9 +110,9 @@ async def test_a_reload_right_after_a_change_loses_nothing(hass: HomeAssistant) 
     assert sorted(legs) == ["person.anna|QR168|2026-12-10", "person.erik|QR168|2026-12-10"]
     assert legs["person.erik|QR168|2026-12-10"].cleared and not legs["person.anna|QR168|2026-12-10"].cleared
     assert entry.runtime_data.ours.keys() == {"QR168"}
-    assert state(hass, "sensor.anna_flight_status") == "scheduled"
-    assert state(hass, "sensor.anna_flight_origin") == "DOH"
-    assert state(hass, "sensor.erik_flight_status") == "unknown"
+    assert state(hass, "sensor.anna_current_flight_status") == "scheduled"
+    assert state(hass, "sensor.anna_current_flight_origin") == "DOH"
+    assert state(hass, "sensor.erik_current_flight_status") == "unknown"
     assert fr24.added == ["QR168"]  # still the one tracking, nothing asked twice
 
 
@@ -121,17 +121,17 @@ async def test_without_flightradar24_the_entities_are_unavailable(
 ) -> None:
     caplog.set_level(logging.WARNING)
     _, fr24 = await setup_entry(hass, installed=False)
-    assert state(hass, "sensor.anna_flight_status") == "unavailable"
-    assert state(hass, "device_tracker.anna_flight") == "unavailable"
+    assert state(hass, "sensor.anna_current_flight_status") == "unavailable"
+    assert state(hass, "device_tracker.anna_current_flight") == "unavailable"
     assert caplog.text.count("Flightradar24 is not available") == 1
     await advance(hass, freezer, minutes=3)
     assert caplog.text.count("Flightradar24 is not available") == 1  # said once
     fr24.install()
     await hass.async_block_till_done()
-    assert state(hass, "sensor.anna_flight_status") == "unknown"
+    assert state(hass, "sensor.anna_current_flight_status") == "unknown"
     hass.states.async_set(FR24_TRACKED, "unavailable")
     await hass.async_block_till_done()
-    assert state(hass, "sensor.anna_flight_status") == "unavailable"
+    assert state(hass, "sensor.anna_current_flight_status") == "unavailable"
 
 
 async def test_removing_the_entry_stops_tracking_what_we_added(hass: HomeAssistant, hass_storage: dict) -> None:
@@ -166,8 +166,8 @@ async def test_people_who_are_no_longer_followed_lose_their_device(
     await hass.config_entries.options.async_configure(result["flow_id"], {CONF_PERSONS: [ANNA]})
     await hass.async_block_till_done()
     assert entry.runtime_data.persons == [ANNA]
-    assert state(hass, "sensor.anna_flight_status") == "unknown"
-    assert hass.states.get("sensor.erik_flight_status") is None
+    assert state(hass, "sensor.anna_current_flight_status") == "unknown"
+    assert hass.states.get("sensor.erik_current_flight_status") is None
     assert dr.async_get(hass).async_get_device(identifiers={(DOMAIN, "erik")}) is None
     assert dr.async_get(hass).async_get_device(identifiers={(DOMAIN, "anna")}) is not None
     # Erik's flight is no longer needed at Flightradar24.

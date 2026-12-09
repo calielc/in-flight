@@ -133,7 +133,7 @@ async def test_the_entity(hass: HomeAssistant) -> None:
 async def test_unavailable_without_flightradar24(hass: HomeAssistant) -> None:
     entry, fr24 = await setup_entry(hass, installed=False)
     assert state(hass, CAL) == "unavailable"
-    assert state(hass, "sensor.anna_flight_status") == "unavailable"  # like the other entities
+    assert state(hass, "sensor.anna_current_flight_status") == "unavailable"  # like the other entities
     assert keys(entry) == set()
     fr24.install()
     await hass.async_block_till_done()
@@ -302,8 +302,8 @@ async def test_create_adds_the_flight_to_flightradar24_when_the_day_has_come(has
     fr24.offer(make_flight("KL705", departure=ts(5), hours=3, origin="AMS", destination="LIS"))
     await create(hass, "KL705", "both", "2026-12-10")
     assert fr24.added == ["KL705"]  # once, for both people
-    assert state(hass, "sensor.anna_flight_flight_number") == "KL705"
-    assert state(hass, "sensor.erik_flight_flight_number") == "KL705"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "KL705"
+    assert state(hass, "sensor.erik_current_flight_flight_number") == "KL705"
 
 
 async def test_create_works_through_the_websocket(hass: HomeAssistant, hass_ws_client: WebSocketGenerator) -> None:
@@ -558,8 +558,8 @@ async def test_delete_forgets_the_flight_for_everyone(hass: HomeAssistant, hass_
     await hass.async_block_till_done()
     assert keys(entry) == {"person.anna|KL706|2026-12-10"}
     assert fr24.removed == ["KL705"]  # nobody needs it any more
-    assert state(hass, "sensor.erik_flight_flight_number") == "unknown"
-    assert state(hass, "sensor.anna_flight_flight_number") == "KL706"
+    assert state(hass, "sensor.erik_current_flight_flight_number") == "unknown"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "KL706"
     # The same event again: it is gone.
     reply = await ws_call(client, "calendar/event/delete", uid="KL705_2026-12-10")
     assert not reply["success"]
@@ -608,12 +608,12 @@ async def test_update_adds_and_removes_people(hass: HomeAssistant, hass_ws_clien
     assert (await update(client, uid, "KL705", "People: Anna, Erik", "2026-12-10", "2026-12-11"))["success"]
     assert keys(entry) == {"person.anna|KL705|2026-12-10", "person.erik|KL705|2026-12-10"}
     assert fr24.added == ["KL705"]
-    assert state(hass, "sensor.erik_flight_flight_number") == "KL705"
+    assert state(hass, "sensor.erik_current_flight_flight_number") == "KL705"
     # Anna gets off. Erik keeps the flight, so Flightradar24 keeps it too.
     assert (await update(client, uid, "KL705", "Erik", "2026-12-10", "2026-12-11"))["success"]
     assert keys(entry) == {"person.erik|KL705|2026-12-10"}
     assert fr24.removed == []
-    assert state(hass, "sensor.anna_flight_flight_number") == "unknown"
+    assert state(hass, "sensor.anna_current_flight_flight_number") == "unknown"
     # Nothing changes when nothing is different.
     assert (await update(client, uid, "KL705", "Erik", "2026-12-10", "2026-12-11"))["success"]
     assert keys(entry) == {"person.erik|KL705|2026-12-10"}

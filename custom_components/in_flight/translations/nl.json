@@ -38,7 +38,7 @@
   },
   "device": {
     "traveler": {
-      "name": "Vlucht van {name}"
+      "name": "Huidige vlucht van {name}"
     }
   },
   "entity": {
