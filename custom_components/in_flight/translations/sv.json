@@ -1,0 +1,183 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Välj personer",
+        "description": "Välj de personer som reser med flyg. In Flight följer deras flyg med Flightradar24-integrationen.",
+        "data": {
+          "persons": "Personer att följa"
+        },
+        "data_description": {
+          "persons": "Varje person får en enhet med en spårare och flygsensorer."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Välj minst en person."
+    },
+    "abort": {
+      "flightradar24_missing": "Flightradar24-integrationen är inte installerad. Installera den med HACS och lägg till den först.",
+      "single_instance_allowed": "In Flight är redan konfigurerat. Bara en post är möjlig."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Ändra personerna",
+        "data": {
+          "persons": "Personer att följa"
+        },
+        "data_description": {
+          "persons": "Varje person får en enhet med en spårare och flygsensorer."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Välj minst en person."
+    }
+  },
+  "device": {
+    "traveler": {
+      "name": "{name}s flyg"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "flight_number": {
+        "name": "Flygnummer"
+      },
+      "origin": {
+        "name": "Avgång från"
+      },
+      "destination": {
+        "name": "Destination"
+      },
+      "departure": {
+        "name": "Avgång"
+      },
+      "arrival": {
+        "name": "Ankomst"
+      },
+      "delay": {
+        "name": "Försening"
+      },
+      "progress": {
+        "name": "Framsteg"
+      },
+      "terminal": {
+        "name": "Terminal"
+      },
+      "gate": {
+        "name": "Gate"
+      },
+      "baggage_belt": {
+        "name": "Bagageband"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "scheduled": "Planerad",
+          "left_gate": "Har lämnat gaten",
+          "in_air": "I luften",
+          "landed": "Landat",
+          "arrived": "Vid gaten",
+          "cancelled": "Inställt"
+        }
+      }
+    }
+  },
+  "services": {
+    "add_flight": {
+      "name": "Lägg till flyg",
+      "description": "Lägger till ett flyg för en person. Det följs från tre timmar före avgång.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Personen på flyget. Det måste vara en av de följda personerna."
+        },
+        "flight": {
+          "name": "Flyg",
+          "description": "Flygnumret, till exempel QR168."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Avgångsdatum. Lämna tomt för nästa flyg som Flightradar24 känner till inom 36 timmar."
+        }
+      }
+    },
+    "remove_flight": {
+      "name": "Ta bort flyg",
+      "description": "Tar bort ett flyg för en person.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Personen på flyget. Det måste vara en av de följda personerna."
+        },
+        "flight": {
+          "name": "Flyg",
+          "description": "Flygnumret, till exempel QR168."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "Avgångsdatum. Behövs bara om personen har flyget på fler än ett datum."
+        }
+      }
+    },
+    "set_current_flight": {
+      "name": "Ställ in aktuellt flyg",
+      "description": "Följer ett flyg nu. Det ersätter personens aktuella flyg.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Personen på flyget. Det måste vara en av de följda personerna."
+        },
+        "flight": {
+          "name": "Flyg",
+          "description": "Flygnumret, till exempel QR168."
+        }
+      }
+    },
+    "clear_current_flight": {
+      "name": "Rensa aktuellt flyg",
+      "description": "Slutar följa en persons aktuella flyg. Andra personer på flyget behåller det.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "Personen på flyget. Det måste vara en av de följda personerna."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_traveler": {
+      "message": "{person} följs inte av In Flight. Lägg till personen i integrationens alternativ."
+    },
+    "invalid_flight": {
+      "message": "“{flight}” är inte ett flygnummer som QR168."
+    },
+    "date_in_past": {
+      "message": "Datumet {date} ligger i det förflutna."
+    },
+    "flightradar24_not_ready": {
+      "message": "Flightradar24-integrationen är inte tillgänglig."
+    },
+    "flightradar24_refused": {
+      "message": "Flightradar24 godtog inte flyget {flight}."
+    },
+    "flight_not_found": {
+      "message": "Flightradar24 känner inte till flyget {flight}."
+    },
+    "flight_too_far": {
+      "message": "Flightradar24 visar inget flyg {flight} som är på väg eller avgår inom 36 timmar. Ange ett datum."
+    },
+    "leg_not_found": {
+      "message": "{person} har inget flyg {flight}."
+    },
+    "several_dates": {
+      "message": "Flyget {flight} finns på flera datum ({dates}). Ange ett datum."
+    },
+    "not_loaded": {
+      "message": "In Flight är inte konfigurerat."
+    }
+  }
+}

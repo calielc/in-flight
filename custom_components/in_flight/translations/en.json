@@ -1,0 +1,183 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Choose the people",
+        "description": "Choose the people who travel by plane. In Flight follows their flights with the Flightradar24 integration.",
+        "data": {
+          "persons": "People to follow"
+        },
+        "data_description": {
+          "persons": "Each person gets a device with a tracker and flight sensors."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Choose at least one person."
+    },
+    "abort": {
+      "flightradar24_missing": "The Flightradar24 integration is not installed. Install it with HACS and add it first.",
+      "single_instance_allowed": "In Flight is already set up. Only one entry is possible."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Change the people",
+        "data": {
+          "persons": "People to follow"
+        },
+        "data_description": {
+          "persons": "Each person gets a device with a tracker and flight sensors."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Choose at least one person."
+    }
+  },
+  "device": {
+    "traveler": {
+      "name": "{name} flight"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "flight_number": {
+        "name": "Flight number"
+      },
+      "origin": {
+        "name": "Origin"
+      },
+      "destination": {
+        "name": "Destination"
+      },
+      "departure": {
+        "name": "Departure"
+      },
+      "arrival": {
+        "name": "Arrival"
+      },
+      "delay": {
+        "name": "Delay"
+      },
+      "progress": {
+        "name": "Progress"
+      },
+      "terminal": {
+        "name": "Terminal"
+      },
+      "gate": {
+        "name": "Gate"
+      },
+      "baggage_belt": {
+        "name": "Baggage belt"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "scheduled": "Scheduled",
+          "left_gate": "Left the gate",
+          "in_air": "In the air",
+          "landed": "Landed",
+          "arrived": "At the gate",
+          "cancelled": "Cancelled"
+        }
+      }
+    }
+  },
+  "services": {
+    "add_flight": {
+      "name": "Add flight",
+      "description": "Adds a flight for a person. It is tracked from three hours before departure.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The person on the flight. It must be one of the followed people."
+        },
+        "flight": {
+          "name": "Flight",
+          "description": "The flight number, for example QR168."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The date of the departure. Leave it empty to use the next flight that Flightradar24 knows within 36 hours."
+        }
+      }
+    },
+    "remove_flight": {
+      "name": "Remove flight",
+      "description": "Removes a flight of a person.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The person on the flight. It must be one of the followed people."
+        },
+        "flight": {
+          "name": "Flight",
+          "description": "The flight number, for example QR168."
+        },
+        "date": {
+          "name": "Date",
+          "description": "The date of the departure. Needed only when the person has the flight on more than one date."
+        }
+      }
+    },
+    "set_current_flight": {
+      "name": "Set current flight",
+      "description": "Follows a flight now. It replaces the current flight of the person.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The person on the flight. It must be one of the followed people."
+        },
+        "flight": {
+          "name": "Flight",
+          "description": "The flight number, for example QR168."
+        }
+      }
+    },
+    "clear_current_flight": {
+      "name": "Clear current flight",
+      "description": "Stops following the current flight of a person. Other people on the flight keep it.",
+      "fields": {
+        "person": {
+          "name": "Person",
+          "description": "The person on the flight. It must be one of the followed people."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_traveler": {
+      "message": "{person} is not followed by In Flight. Add the person in the options of the integration."
+    },
+    "invalid_flight": {
+      "message": "“{flight}” is not a flight number like QR168."
+    },
+    "date_in_past": {
+      "message": "The date {date} is in the past."
+    },
+    "flightradar24_not_ready": {
+      "message": "The Flightradar24 integration is not available."
+    },
+    "flightradar24_refused": {
+      "message": "Flightradar24 did not accept the flight {flight}."
+    },
+    "flight_not_found": {
+      "message": "Flightradar24 does not know the flight {flight}."
+    },
+    "flight_too_far": {
+      "message": "Flightradar24 shows no flight {flight} that is under way or leaves within 36 hours. Give a date."
+    },
+    "leg_not_found": {
+      "message": "{person} has no flight {flight}."
+    },
+    "several_dates": {
+      "message": "The flight {flight} is on several dates ({dates}). Give a date."
+    },
+    "not_loaded": {
+      "message": "In Flight is not set up."
+    }
+  }
+}
