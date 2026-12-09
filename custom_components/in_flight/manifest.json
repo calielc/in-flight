@@ -1,0 +1,13 @@
+{
+  "domain": "in_flight",
+  "name": "In Flight",
+  "codeowners": ["@calielc"],
+  "config_flow": true,
+  "documentation": "https://github.com/calielc/in-flight",
+  "integration_type": "service",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/calielc/in-flight/issues",
+  "requirements": [],
+  "single_config_entry": true,
+  "version": "0.0.0"
+}

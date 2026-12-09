@@ -1,0 +1,29 @@
+[project]
+name = "in-flight"
+version = "0.0.0"
+description = "Home Assistant integration that follows people while they are on a flight."
+requires-python = ">=3.13"
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+extend-exclude = ["scripts/make_icon.py"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "C4", "PIE", "PT", "ASYNC", "PERF", "TID", "ARG"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["ARG001", "ARG002"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.coverage.run]
+source = ["custom_components/in_flight"]
+branch = true
+
+[tool.coverage.report]
+fail_under = 90
+show_missing = true
