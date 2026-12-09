@@ -25,8 +25,8 @@ async def test_flow_creates_an_entry(hass: HomeAssistant) -> None:
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "In Flight" and result["data"] == {CONF_PERSONS: ["person.anna"]}
     await hass.async_block_till_done()
-    assert hass.states.get("device_tracker.anna_flight") is not None
-    assert hass.states.get("device_tracker.erik_flight") is None
+    assert hass.states.get("device_tracker.anna_current_flight") is not None
+    assert hass.states.get("device_tracker.erik_current_flight") is None
 
     # Only one entry.
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
@@ -44,7 +44,7 @@ async def test_options_change_the_people(hass: HomeAssistant) -> None:
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert hass.states.get("device_tracker.erik_flight") is None
+    assert hass.states.get("device_tracker.erik_current_flight") is None
 
     result = await hass.config_entries.options.async_init(entry.entry_id)
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "init"
@@ -55,8 +55,8 @@ async def test_options_change_the_people(hass: HomeAssistant) -> None:
     )
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
-    assert hass.states.get("device_tracker.erik_flight") is not None
-    assert hass.states.get("device_tracker.anna_flight") is not None
+    assert hass.states.get("device_tracker.erik_current_flight") is not None
+    assert hass.states.get("device_tracker.anna_current_flight") is not None
     assert entry.runtime_data.persons == ["person.erik", "person.anna"]
 
     # The next time the options form starts from the people that are followed now.

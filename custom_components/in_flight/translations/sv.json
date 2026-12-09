@@ -38,7 +38,7 @@
   },
   "device": {
     "traveler": {
-      "name": "{name}s flyg"
+      "name": "{name}s aktuella flyg"
     }
   },
   "entity": {

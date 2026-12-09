@@ -38,7 +38,7 @@
   },
   "device": {
     "traveler": {
-      "name": "Voo de {name}"
+      "name": "Voo atual de {name}"
     }
   },
   "entity": {

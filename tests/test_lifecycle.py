@@ -24,7 +24,7 @@ def _time(freezer: FrozenDateTimeFactory) -> None:
 
 
 def sensor(who: str, key: str) -> str:
-    return f"sensor.{who}_flight_{key}"
+    return f"sensor.{who}_current_flight_{key}"
 
 
 async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory) -> None:
@@ -48,7 +48,7 @@ async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
         "latitude": 25.0,
         "longitude": 51.0,
         "time_zone": "AST",
-        "friendly_name": "Anna flight Origin",
+        "friendly_name": "Anna current flight Origin",
     }
     assert state(hass, sensor("anna", "destination")) == "ARN"
     assert state(hass, sensor("anna", "departure")) == "2026-12-10T13:00:00+00:00"
@@ -59,7 +59,7 @@ async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
     assert state(hass, sensor("anna", "terminal")) == "1"
     assert state(hass, sensor("anna", "gate")) == "A5"
     assert state(hass, sensor("anna", "baggage_belt")) == "unknown"
-    assert state(hass, "device_tracker.anna_flight") == "unknown"
+    assert state(hass, "device_tracker.anna_current_flight") == "unknown"
     assert state(hass, sensor("erik", "flight_number")) == "unknown"
     assert state(hass, sensor("erik", "status")) == "unknown"
 
@@ -68,7 +68,7 @@ async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
     await fr24.update("QR168", time_real_departure=ts(5, 10), time_estimated_arrival=ts(12, 12))
     await fr24.fire("left_gate")
     assert state(hass, sensor("anna", "status")) == "left_gate"
-    tracker = hass.states.get("device_tracker.anna_flight")
+    tracker = hass.states.get("device_tracker.anna_current_flight")
     assert tracker.state == "not_home"
     assert tracker.attributes["latitude"] == 25.2 and tracker.attributes["altitude"] is None
     assert tracker.attributes["flight"] == "QR168" and tracker.attributes["from"] == "DOH"
@@ -79,7 +79,7 @@ async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
     await fr24.update("QR168", altitude=34000, ground_speed=480, latitude=40.0, longitude=20.0)
     await fr24.fire("took_off")
     assert state(hass, sensor("anna", "status")) == "in_air"
-    tracker = hass.states.get("device_tracker.anna_flight")
+    tracker = hass.states.get("device_tracker.anna_current_flight")
     assert (tracker.attributes["latitude"], tracker.attributes["longitude"]) == (40.0, 20.0)
     assert tracker.attributes["altitude"] == 34000 and tracker.attributes["ground_speed"] == 480
     assert state(hass, sensor("anna", "terminal")) == "5"  # the arrival terminal now
@@ -88,8 +88,8 @@ async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
     await advance(hass, freezer, hours=3.5)
     assert 40 < int(state(hass, sensor("anna", "progress"))) < 60
     await fr24.update("QR168", altitude="N/A", ground_speed="N/A")
-    assert hass.states.get("device_tracker.anna_flight").attributes["altitude"] is None
-    assert state(hass, "device_tracker.anna_flight") == "not_home"
+    assert hass.states.get("device_tracker.anna_current_flight").attributes["altitude"] is None
+    assert state(hass, "device_tracker.anna_current_flight") == "not_home"
 
     await advance(hass, freezer, hours=3.5)
     await fr24.update("QR168", time_real_arrival=ts(12, 20), altitude=0, airport_destination_gate="B4")
@@ -97,13 +97,13 @@ async def test_whole_flight(hass: HomeAssistant, freezer: FrozenDateTimeFactory)
     assert state(hass, sensor("anna", "status")) == "landed"
     assert state(hass, sensor("anna", "progress")) == "100"
     assert state(hass, sensor("anna", "gate")) == "B4"
-    assert state(hass, "device_tracker.anna_flight") == "not_home"  # still taxiing
+    assert state(hass, "device_tracker.anna_current_flight") == "not_home"  # still taxiing
 
     await fr24.update("QR168", airport_destination_baggage=7)
     await fr24.fire("arrived_gate")
     assert state(hass, sensor("anna", "status")) == "arrived"
     assert state(hass, sensor("anna", "baggage_belt")) == "7"
-    assert state(hass, "device_tracker.anna_flight") == "unknown"
+    assert state(hass, "device_tracker.anna_current_flight") == "unknown"
     for name in events:
         assert len(events[name]) == 1, name
     assert events["landed"][0].data["person"] == ANNA
@@ -129,11 +129,11 @@ async def test_one_device_per_person(hass: HomeAssistant) -> None:
     entities = er.async_get(hass)
     for slug in ("anna", "erik"):
         device = devices.async_get_device(identifiers={(DOMAIN, slug)})
-        assert device is not None and device.name == f"{slug.title()} flight"
+        assert device is not None and device.name == f"{slug.title()} current flight"
         assert device.entry_type == dr.DeviceEntryType.SERVICE
         mine = er.async_entries_for_device(entities, device.id)
         assert len(mine) == 12  # the tracker and eleven sensors
-        assert entities.async_get(f"device_tracker.{slug}_flight").unique_id == f"{slug}_tracker"
+        assert entities.async_get(f"device_tracker.{slug}_current_flight").unique_id == f"{slug}_tracker"
         assert entities.async_get(sensor(slug, "status")).unique_id == f"{slug}_status"
 
 
@@ -146,7 +146,7 @@ async def test_yesterdays_flight_with_the_same_number_is_ignored(
     fr24.offer(yesterday, today)
     await call(hass, "add_flight", person=ANNA, flight="QR168", date="2026-12-10")
     assert state(hass, sensor("anna", "status")) == "scheduled"
-    assert state(hass, "device_tracker.anna_flight") == "unknown"
+    assert state(hass, "device_tracker.anna_current_flight") == "unknown"
     # An event about yesterday's flight is not for today's booking.
     events = async_capture_events(hass, "in_flight_took_off")
     await fr24.fire("took_off", time_scheduled_departure=ts(-19))
@@ -261,7 +261,7 @@ async def test_cancelled_flight(hass: HomeAssistant, freezer: FrozenDateTimeFact
     await call(hass, "add_flight", person=ANNA, flight="QR168", date="2026-12-10")
     await fr24.update("QR168", status="Canceled")
     assert state(hass, sensor("anna", "status")) == "cancelled"
-    assert state(hass, "device_tracker.anna_flight") == "unknown"
+    assert state(hass, "device_tracker.anna_current_flight") == "unknown"
     await advance(hass, freezer, hours=6)
     assert state(hass, sensor("anna", "flight_number")) == "unknown"
 
@@ -272,9 +272,9 @@ async def test_position_ends_after_landing(hass: HomeAssistant, freezer: FrozenD
     await call(hass, "add_flight", person=ANNA, flight="QR168", date="2026-12-10")
     await fr24.update("QR168", time_real_arrival=ts(5, 1), altitude=0)
     await fr24.fire("landed")
-    assert state(hass, "device_tracker.anna_flight") == "not_home"
+    assert state(hass, "device_tracker.anna_current_flight") == "not_home"
     await advance(hass, freezer, hours=5, minutes=35)
-    assert state(hass, "device_tracker.anna_flight") == "unknown"
+    assert state(hass, "device_tracker.anna_current_flight") == "unknown"
     assert state(hass, sensor("anna", "status")) == "landed"
 
 
