@@ -136,7 +136,9 @@ def test_update_from_and_storage_round_trip() -> None:
     assert not leg.airborne  # landed
     again = Leg.from_dict({**leg.to_dict(), "unknown_field": 1})
     assert again == leg and again.key == "person.anna|QR168|2026-12-10"
-    assert Leg.from_dict({"person": "p.a", "flight": "X1", "date": "2026-01-01", "added_at": 1, "places": {}}).places == {
+    assert Leg.from_dict(
+        {"person": "p.a", "flight": "X1", "date": "2026-01-01", "added_at": 1, "places": {}}
+    ).places == {
         "origin": {},
         "destination": {},
     }

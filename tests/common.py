@@ -84,6 +84,9 @@ class FakeFlightradar24:
         self.added: list[str] = []
         self.removed: list[str] = []
         self.refuse = False
+        self.attempts: list[str] = []  # every add or remove that was asked for, also the refused ones
+        self.hold = False  # when set, a flight shows up only after release()
+        self.held: list[dict[str, Any]] = []
 
     def install(self) -> None:
         self.hass.states.async_set(FR24_ADD, "")
@@ -100,16 +103,23 @@ class FakeFlightradar24:
 
     async def _set_value(self, call: ServiceCall) -> None:
         number = call.data["value"]
+        self.attempts.append(number)
         if self.refuse:
             raise ValueError("no")
         if call.data["entity_id"] == FR24_ADD:
             self.added.append(number)
             for flight in self.catalog.get(number, []):
-                if flight not in self.tracked:
-                    self.tracked.append(flight)
+                if flight not in self.tracked and flight not in self.held:
+                    (self.held if self.hold else self.tracked).append(flight)
         else:
             self.removed.append(number)
             self.tracked = [f for f in self.tracked if f["flight_number"] != number]
+        self.publish()
+
+    def release(self) -> None:
+        """Show the flights that were held back."""
+        self.tracked += self.held
+        self.held = []
         self.publish()
 
     def publish(self) -> None:
