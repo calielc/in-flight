@@ -102,14 +102,9 @@ class InFlightCalendar(CoordinatorEntity[InFlightCoordinator], CalendarEntity):
         origin, destination = leg.places["origin"].get("code"), leg.places["destination"].get("code")
         start: dt.date | dt.datetime
         end: dt.date | dt.datetime
+        # A timed event needs both scheduled times. A trip that arrives before it leaves is not believable.
         departure, arrival = leg.best("dep"), leg.best("arr")
-        if (
-            leg.times.get("dep_scheduled") is not None
-            and leg.times.get("arr_scheduled") is not None
-            and departure is not None
-            and arrival is not None
-            and arrival > departure
-        ):
+        if "dep_scheduled" in leg.times and "arr_scheduled" in leg.times and arrival > departure:
             start, end = dt_util.utc_from_timestamp(departure), dt_util.utc_from_timestamp(arrival)
         else:
             start = dt.date.fromisoformat(leg.date)
