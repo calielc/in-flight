@@ -42,6 +42,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "flights": {
+        "name": "Voos"
+      }
+    },
     "sensor": {
       "flight_number": {
         "name": "Número do voo"
@@ -175,6 +180,24 @@
     },
     "several_dates": {
       "message": "O voo {flight} está em várias datas ({dates}). Informe uma data."
+    },
+    "no_flight_number": {
+      "message": "“{title}” não tem número de voo. Escreva o número do voo no título, por exemplo KL705."
+    },
+    "no_person": {
+      "message": "Escreva na descrição quem está no voo, por exemplo “Anna” ou “both”. As pessoas são: {people}."
+    },
+    "unknown_person": {
+      "message": "“{name}” não é uma das pessoas que o In Flight acompanha. As pessoas são: {people}."
+    },
+    "ambiguous_person": {
+      "message": "“{name}” corresponde a mais de uma pessoa. Use o nome completo. As pessoas são: {people}."
+    },
+    "event_not_found": {
+      "message": "O voo {uid} não está mais no calendário. Recarregue o calendário."
+    },
+    "repeat_not_supported": {
+      "message": "Um voo não pode se repetir. Adicione cada voo no seu próprio dia."
     },
     "not_loaded": {
       "message": "O In Flight não está configurado."

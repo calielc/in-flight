@@ -280,6 +280,10 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
         mine = [leg for leg in self.legs.values() if leg.person == person and leg.is_current(now)]
         return min(mine, key=lambda leg: leg.reference(), default=None)
 
+    def person_name(self, person: str) -> str:
+        state = self.hass.states.get(person)
+        return state.name if state else person.split(".", 1)[1].replace("_", " ").title()
+
     # ---- actions
 
     def check_person(self, person: str) -> str:

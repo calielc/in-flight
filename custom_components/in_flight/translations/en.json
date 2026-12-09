@@ -42,6 +42,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "flights": {
+        "name": "Flights"
+      }
+    },
     "sensor": {
       "flight_number": {
         "name": "Flight number"
@@ -175,6 +180,24 @@
     },
     "several_dates": {
       "message": "The flight {flight} is on several dates ({dates}). Give a date."
+    },
+    "no_flight_number": {
+      "message": "“{title}” has no flight number. Write the flight number in the title, for example KL705."
+    },
+    "no_person": {
+      "message": "Write who is on the flight in the description, for example “Anna” or “both”. The people are: {people}."
+    },
+    "unknown_person": {
+      "message": "“{name}” is not one of the people that In Flight follows. The people are: {people}."
+    },
+    "ambiguous_person": {
+      "message": "“{name}” fits more than one person. Use the full name. The people are: {people}."
+    },
+    "event_not_found": {
+      "message": "The flight {uid} is not in the calendar any more. Reload the calendar."
+    },
+    "repeat_not_supported": {
+      "message": "A flight cannot repeat. Add each flight on its own day."
     },
     "not_loaded": {
       "message": "In Flight is not set up."

@@ -13,7 +13,7 @@ from .coordinator import InFlightConfigEntry, InFlightCoordinator
 from .entity import slug_of
 from .services import async_setup_services
 
-PLATFORMS = [Platform.DEVICE_TRACKER, Platform.SENSOR]
+PLATFORMS = [Platform.CALENDAR, Platform.DEVICE_TRACKER, Platform.SENSOR]
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 

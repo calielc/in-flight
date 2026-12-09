@@ -1,5 +1,8 @@
 {
   "entity": {
+    "calendar": {
+      "flights": {"default": "mdi:airplane-clock"}
+    },
     "device_tracker": {
       "traveler": {"default": "mdi:airplane"}
     },
