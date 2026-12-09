@@ -143,7 +143,7 @@ async def test_removing_the_entry_stops_tracking_what_we_added(hass: HomeAssista
     await fr24.fire("took_off", "QF9")
     assert await hass.config_entries.async_remove(entry.entry_id)
     await hass.async_block_till_done()
-    assert fr24.removed == ["QR1"]  # the one in the air stays
+    assert sorted(fr24.removed) == ["QF9", "QR1"]  # also the one in the air: nobody follows it any more
     assert STORAGE_KEY not in hass_storage
 
 

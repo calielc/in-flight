@@ -54,7 +54,7 @@ In Flight needs the [Flightradar24 integration](https://github.com/AlexandrErohi
 2. Three hours before departure, In Flight adds the flight to the tracked list of Flightradar24. If you gave only a date, the departure time is not known yet. Then In Flight asks Flightradar24 about the flight from three hours before the start of that day, reads the time, and stops tracking it until three hours before departure.
 3. In Flight reads the flight from the sensor `sensor.flightradar24_additional_tracked` and listens to its events.
 4. The data of each flight is kept for each person. Flightradar24 forgets a flight after arrival. In Flight does not.
-5. When nobody needs the flight any more, In Flight removes it from Flightradar24. It only removes flights that it added itself. It never removes a flight in the air, also not on a flight of 12 hours or more.
+5. When nobody needs the flight any more, In Flight removes it from Flightradar24. It only removes flights that it added itself. While someone still follows a flight, it stays at Flightradar24 for as long as the plane is in the air, also on a flight of 12 hours or more. If you remove or clear the flight and nobody else follows it, it leaves Flightradar24 at once, also in the air.
 
 The same flight number flies every day. In Flight matches a flight by its number and by its scheduled time, which must be within 12 hours of the date you gave.
 

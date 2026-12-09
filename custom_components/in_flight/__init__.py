@@ -47,7 +47,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: InFlightConfigEntry) ->
 
 
 async def async_remove_entry(hass: HomeAssistant, entry: InFlightConfigEntry) -> None:
-    """Stop tracking what this integration added at Flightradar24 (flights in the air stay), then forget it all."""
+    """Stop tracking what this integration added at Flightradar24, then forget it all."""
     coordinator = InFlightCoordinator(hass, entry)
     await coordinator.async_load()
     for leg in coordinator.legs.values():
