@@ -150,10 +150,13 @@ def set_people(hass: HomeAssistant, *names: str) -> None:
 
 
 async def setup_entry(
-    hass: HomeAssistant, persons: tuple[str, ...] = ("anna", "erik"), installed: bool = True
+    hass: HomeAssistant,
+    persons: tuple[str, ...] = ("anna", "erik"),
+    installed: bool = True,
+    time_zone: str = "UTC",
 ) -> tuple[MockConfigEntry, FakeFlightradar24]:
     """Set up In Flight for the people, with a fake Flightradar24 (unless it should be missing)."""
-    await hass.config.async_set_time_zone("UTC")
+    await hass.config.async_set_time_zone(time_zone)
     set_people(hass, *persons)
     fake = FakeFlightradar24(hass)
     if installed:

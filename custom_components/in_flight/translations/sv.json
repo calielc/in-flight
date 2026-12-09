@@ -42,6 +42,11 @@
     }
   },
   "entity": {
+    "calendar": {
+      "flights": {
+        "name": "Flyg"
+      }
+    },
     "sensor": {
       "flight_number": {
         "name": "Flygnummer"
@@ -175,6 +180,24 @@
     },
     "several_dates": {
       "message": "Flyget {flight} finns på flera datum ({dates}). Ange ett datum."
+    },
+    "no_flight_number": {
+      "message": "“{title}” har inget flygnummer. Skriv flygnumret i titeln, till exempel KL705."
+    },
+    "no_person": {
+      "message": "Skriv i beskrivningen vem som är på flyget, till exempel “Anna” eller “both”. Personerna är: {people}."
+    },
+    "unknown_person": {
+      "message": "“{name}” är inte en av de personer som In Flight följer. Personerna är: {people}."
+    },
+    "ambiguous_person": {
+      "message": "“{name}” passar på mer än en person. Använd hela namnet. Personerna är: {people}."
+    },
+    "event_not_found": {
+      "message": "Flyget {uid} finns inte längre i kalendern. Ladda om kalendern."
+    },
+    "repeat_not_supported": {
+      "message": "Ett flyg kan inte upprepas. Lägg till varje flyg på sin egen dag."
     },
     "not_loaded": {
       "message": "In Flight är inte konfigurerat."

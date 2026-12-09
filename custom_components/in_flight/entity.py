@@ -26,12 +26,11 @@ class InFlightEntity(CoordinatorEntity[InFlightCoordinator]):
         slug = slug_of(person)
         # Unique ids use the person and the kind of entity, never the entity id of this entity.
         self._attr_unique_id = f"{slug}_{key}"
-        state = coordinator.hass.states.get(person)
         self._attr_device_info = DeviceInfo(
             identifiers={(DOMAIN, slug)},
             entry_type=DeviceEntryType.SERVICE,
             translation_key="traveler",
-            translation_placeholders={"name": state.name if state else slug.replace("_", " ").title()},
+            translation_placeholders={"name": coordinator.person_name(person)},
         )
 
     @property

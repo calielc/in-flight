@@ -51,6 +51,7 @@ S: dict[str, tuple[str, str, str, str]] = {
         "In Flight är redan konfigurerat. Bara en post är möjlig.",
     ),
     "device": ("{name} flight", "Vlucht van {name}", "Voo de {name}", "{name}s flyg"),
+    "flights": ("Flights", "Vluchten", "Voos", "Flyg"),
     "flight_number": ("Flight number", "Vluchtnummer", "Número do voo", "Flygnummer"),
     "status": ("Status", "Status", "Status", "Status"),
     "origin": ("Origin", "Vertrekplaats", "Origem", "Avgång från"),
@@ -179,6 +180,42 @@ S: dict[str, tuple[str, str, str, str]] = {
         "O voo {flight} está em várias datas ({dates}). Informe uma data.",
         "Flyget {flight} finns på flera datum ({dates}). Ange ett datum.",
     ),
+    "e_no_flight_number": (
+        "“{title}” has no flight number. Write the flight number in the title, for example KL705.",
+        "“{title}” bevat geen vluchtnummer. Schrijf het vluchtnummer in de titel, bijvoorbeeld KL705.",
+        "“{title}” não tem número de voo. Escreva o número do voo no título, por exemplo KL705.",
+        "“{title}” har inget flygnummer. Skriv flygnumret i titeln, till exempel KL705.",
+    ),
+    "e_no_person": (
+        "Write who is on the flight in the description, for example “Anna” or “both”. The people are: {people}.",
+        "Schrijf in de beschrijving wie er meevliegt, bijvoorbeeld “Anna” of “both”. De personen zijn: {people}.",
+        "Escreva na descrição quem está no voo, por exemplo “Anna” ou “both”. As pessoas são: {people}.",
+        "Skriv i beskrivningen vem som är på flyget, till exempel “Anna” eller “both”. Personerna är: {people}.",
+    ),
+    "e_unknown_person": (
+        "“{name}” is not one of the people that In Flight follows. The people are: {people}.",
+        "“{name}” is geen van de personen die In Flight volgt. De personen zijn: {people}.",
+        "“{name}” não é uma das pessoas que o In Flight acompanha. As pessoas são: {people}.",
+        "“{name}” är inte en av de personer som In Flight följer. Personerna är: {people}.",
+    ),
+    "e_ambiguous_person": (
+        "“{name}” fits more than one person. Use the full name. The people are: {people}.",
+        "“{name}” past bij meer dan één persoon. Gebruik de volledige naam. De personen zijn: {people}.",
+        "“{name}” corresponde a mais de uma pessoa. Use o nome completo. As pessoas são: {people}.",
+        "“{name}” passar på mer än en person. Använd hela namnet. Personerna är: {people}.",
+    ),
+    "e_event_not_found": (
+        "The flight {uid} is not in the calendar any more. Reload the calendar.",
+        "De vlucht {uid} staat niet meer in de agenda. Laad de agenda opnieuw.",
+        "O voo {uid} não está mais no calendário. Recarregue o calendário.",
+        "Flyget {uid} finns inte längre i kalendern. Ladda om kalendern.",
+    ),
+    "e_repeat_not_supported": (
+        "A flight cannot repeat. Add each flight on its own day.",
+        "Een vlucht kan zich niet herhalen. Voeg elke vlucht op de eigen dag toe.",
+        "Um voo não pode se repetir. Adicione cada voo no seu próprio dia.",
+        "Ett flyg kan inte upprepas. Lägg till varje flyg på sin egen dag.",
+    ),
     "e_not_loaded": (
         "In Flight is not set up.",
         "In Flight is niet ingesteld.",
@@ -225,6 +262,7 @@ def build(index: int) -> dict:
         },
         "device": {"traveler": {"name": t("device")}},
         "entity": {
+            "calendar": {"flights": {"name": t("flights")}},
             "sensor": {
                 **{
                     key: {"name": t(key)}
@@ -248,7 +286,7 @@ def build(index: int) -> dict:
                         for name in ("scheduled", "left_gate", "in_air", "landed", "arrived", "cancelled")
                     },
                 },
-            }
+            },
         },
         "services": {
             "add_flight": action(
