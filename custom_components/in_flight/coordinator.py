@@ -320,9 +320,12 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
             del self.ours[number]
             await self.async_save()
 
-    def _leg_for(self, person: str, number: str, flight: dict[str, Any]) -> Leg:
-        departure = fr24.departure_of(flight)
-        assert departure is not None  # the callers choose flights that have one
+    @staticmethod
+    def _between(flights: list[dict[str, Any]], earliest: float, latest: float) -> list[tuple[int, dict[str, Any]]]:
+        """The flights that leave within the time span, each with its departure time."""
+        return [(d, f) for f in flights if (d := fr24.departure_of(f)) is not None and earliest <= d <= latest]
+
+    def _leg_for(self, person: str, number: str, departure: int) -> Leg:
         date = dt_util.as_local(dt_util.utc_from_timestamp(departure)).date().isoformat()
         key = leg_key(person, number, date)
         leg = self.legs.get(key)
@@ -357,17 +360,12 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
             if not found:
                 raise error("flight_not_found", flight=number)
             now = now_ts()
-            ahead = [
-                f
-                for f in found
-                if (d := fr24.departure_of(f)) is not None
-                and now - const.LOOKUP_BEHIND_NEXT <= d <= now + const.LOOKUP_AHEAD
-            ]
+            ahead = self._between(found, now - const.LOOKUP_BEHIND_NEXT, now + const.LOOKUP_AHEAD)
             if not ahead:
                 await self.async_sync()  # stop tracking what was added for the look-up
                 raise error("flight_too_far", flight=number)
-            flight = min(ahead, key=lambda f: fr24.departure_of(f) or 0)
-            leg = self._leg_for(person, number, flight)
+            departure, flight = min(ahead, key=lambda candidate: candidate[0])
+            leg = self._leg_for(person, number, departure)
             leg.update_from(flight, now)
         leg.cleared = False
         leg.followed = False  # an explicit add puts it back on the timetable
@@ -397,17 +395,12 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
         if not found:
             raise error("flight_not_found", flight=number)
         now = now_ts()
-        near = [
-            f
-            for f in found
-            if (d := fr24.departure_of(f)) is not None
-            and now - const.LOOKUP_BEHIND_CURRENT <= d <= now + const.LOOKUP_AHEAD
-        ]
+        near = self._between(found, now - const.LOOKUP_BEHIND_CURRENT, now + const.LOOKUP_AHEAD)
         if not near:
             await self.async_sync()
             raise error("flight_too_far", flight=number)
-        flight = min(near, key=lambda f: abs((fr24.departure_of(f) or 0) - now))
-        leg = self._leg_for(person, number, flight)
+        departure, flight = min(near, key=lambda candidate: abs(candidate[0] - now))
+        leg = self._leg_for(person, number, departure)
         old = self.current_leg(person, now)
         if old is not None and old is not leg:
             old.cleared = True

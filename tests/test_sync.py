@@ -72,15 +72,17 @@ async def test_forgets_an_added_flight_that_flightradar24_dropped(
     hass: HomeAssistant, freezer: FrozenDateTimeFactory
 ) -> None:
     entry, fr24 = await setup_entry(hass)
-    fr24.offer(make_flight(departure=ts(5)))
+    fr24.offer(make_flight(departure=ts(1)))
     await call(hass, "add_flight", person=ANNA, flight="QR168", date="2026-12-10")
     assert "QR168" in entry.runtime_data.ours
-    await call(hass, "remove_flight", person=ANNA, flight="QR168")
     fr24.tracked.clear()  # Flightradar24 dropped it by itself
     fr24.publish()
+    await hass.async_block_till_done()
+    await call(hass, "clear_current_flight", person=ANNA)
+    assert "QR168" in entry.runtime_data.ours  # added a moment ago: give it time to show up
     await advance(hass, freezer, minutes=15)
     assert entry.runtime_data.ours == {}
-    assert fr24.removed == ["QR168"] or fr24.removed == []
+    assert fr24.removed == []  # there was nothing left to remove
 
 
 async def test_every_change_is_saved_at_once(hass: HomeAssistant, hass_storage: dict) -> None:

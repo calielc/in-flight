@@ -52,8 +52,9 @@ async def test_add_flight_checks_the_input(hass: HomeAssistant) -> None:
     fr24.refuse = True
     await fails(hass, "add_flight", "flightradar24_refused", person=ANNA, flight="QR168")
     fr24.uninstall()
+    await hass.async_block_till_done()
     await fails(hass, "add_flight", "flightradar24_not_ready", person=ANNA, flight="QR168")
-    assert hass.states.get("sensor.anna_flight_flight_number").state != "QR168"
+    assert state(hass, "sensor.anna_flight_flight_number") == "unavailable"  # Flightradar24 is gone
 
 
 async def test_add_flight_with_a_date_needs_no_flightradar24(hass: HomeAssistant) -> None:
@@ -117,7 +118,7 @@ async def test_remove_flight(hass: HomeAssistant) -> None:
     result = await call(hass, "remove_flight", person=ANNA, flight="qr168", date="2026-12-10")
     assert result["removed"] is True
     assert state(hass, "sensor.anna_flight_flight_number") == "unknown"
-    assert fr24.removed == ["QR168"] or fr24.removed == []
+    assert fr24.removed == ["QR168"]  # the other date still waits, so nothing is tracked now
     result = await call(hass, "remove_flight", person=ANNA, flight="QR168")  # the only one left
     assert result["date"] == "2026-12-12" and not entry.runtime_data.legs
     assert fr24.removed == ["QR168"]  # nobody needs it any more

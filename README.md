@@ -49,7 +49,7 @@ In Flight does not send notifications. You write the automations.
 In Flight needs the [Flightradar24 integration](https://github.com/AlexandrErohin/home-assistant-flightradar24) for HACS. It uses only its entities, actions and events.
 
 1. You tell In Flight who flies which flight on which day.
-2. Three hours before departure, In Flight adds the flight to the tracked list of Flightradar24.
+2. Three hours before departure, In Flight adds the flight to the tracked list of Flightradar24. If you gave only a date, the departure time is not known yet. Then In Flight asks Flightradar24 about the flight from three hours before the start of that day, reads the time, and stops tracking it until three hours before departure.
 3. In Flight reads the flight from the sensor `sensor.flightradar24_additional_tracked` and listens to its events.
 4. The data of each flight is kept for each person. Flightradar24 forgets a flight after arrival. In Flight does not.
 5. When nobody needs the flight any more, In Flight removes it from Flightradar24. It only removes flights that it added itself. It never removes a flight in the air, also not on a flight of 12 hours or more.
