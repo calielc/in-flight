@@ -167,8 +167,8 @@ async def test_create_an_all_day_flight(hass: HomeAssistant, hass_client: Client
 
 
 async def test_create_with_a_time_uses_the_day_in_the_time_zone(hass: HomeAssistant) -> None:
-    entry, _ = await setup_entry(hass, time_zone="Europe/Amsterdam")
-    # 00:30 in Amsterdam is 23:30 UTC on the day before.
+    entry, _ = await setup_entry(hass, time_zone="Europe/Berlin")
+    # 00:30 in Berlin is 23:30 UTC on the day before.
     for summary, start, end in (
         ("KL705", "2026-12-11 00:30:00", "2026-12-11 03:30:00"),
         ("KL707", "2026-12-12 23:30:00", "2026-12-13 01:30:00"),
@@ -322,13 +322,13 @@ async def test_create_works_through_the_websocket(hass: HomeAssistant, hass_ws_c
 
 
 async def test_a_flight_with_times_is_a_timed_event(hass: HomeAssistant, hass_client: ClientSessionGenerator) -> None:
-    _, fr24 = await setup_entry(hass, time_zone="Europe/Amsterdam")
+    _, fr24 = await setup_entry(hass, time_zone="Europe/Berlin")
     fr24.offer(make_flight("KL705", departure=ts(5), hours=3, origin="AMS", destination="LIS"))
     await create(hass, "KL705", "both", "2026-12-10")
     [event] = await events(hass_client)
     assert event["summary"] == "KL705 AMS → LIS"
     assert event["uid"] == "KL705_2026-12-10"
-    # 13:00 UTC to 16:00 UTC, shown in Amsterdam time.
+    # 13:00 UTC to 16:00 UTC, shown in Berlin time.
     assert event["start"] == {"dateTime": "2026-12-10T14:00:00+01:00"}
     assert event["end"] == {"dateTime": "2026-12-10T17:00:00+01:00"}
     assert lines(event) == [
@@ -345,7 +345,7 @@ async def test_a_flight_with_times_is_a_timed_event(hass: HomeAssistant, hass_cl
 
 
 async def test_the_description_follows_the_flight(hass: HomeAssistant, hass_client: ClientSessionGenerator) -> None:
-    _, fr24 = await setup_entry(hass, time_zone="Europe/Amsterdam")
+    _, fr24 = await setup_entry(hass, time_zone="Europe/Berlin")
     fr24.offer(make_flight("KL705", departure=ts(5), hours=3, origin="AMS", destination="LIS"))
     await create(hass, "KL705", "Anna", "2026-12-10")
     await fr24.update(
@@ -658,7 +658,8 @@ async def test_the_id_stays_when_the_event_gets_its_times(
     freezer: FrozenDateTimeFactory,
 ) -> None:
     """An all-day event becomes a timed one. An edit with the new start is still about the same flight."""
-    entry, fr24 = await setup_entry(hass, time_zone="Europe/Amsterdam")
+    entry, fr24 = await setup_entry(hass, time_zone="Europe/Berlin")
+    client = await hass_ws_client(hass)  # before the first request: the web server freezes its routes then
     await create(hass, "KL705", "Anna", "2026-12-11")
     [before] = await events(hass_client)
     assert before["start"] == {"date": "2026-12-11"}
@@ -668,7 +669,6 @@ async def test_the_id_stays_when_the_event_gets_its_times(
     [after] = await events(hass_client)
     assert after["uid"] == before["uid"] == "KL705_2026-12-11"
     assert after["start"] == {"dateTime": "2026-12-11T00:40:00+01:00"}
-    client = await hass_ws_client(hass)
     uid = before["uid"]
     # The dialog sends the timed start back. It is the day that is shown, so it is not a move.
     reply = await update(

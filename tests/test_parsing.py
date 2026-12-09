@@ -110,10 +110,10 @@ def test_pick_people_two_people_with_the_same_name() -> None:
 
 
 def test_day_of_uses_the_time_zone(hass) -> None:
-    dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Amsterdam"))
+    dt_util.set_default_time_zone(dt_util.get_time_zone("Europe/Berlin"))
     try:
         assert day_of(dt.date(2026, 12, 11)) == dt.date(2026, 12, 11)
-        # 23:30 UTC is already the next day in Amsterdam.
+        # 23:30 UTC is already the next day in Berlin.
         assert day_of(dt.datetime(2026, 12, 10, 23, 30, tzinfo=dt.UTC)) == dt.date(2026, 12, 11)
         assert day_of(dt.datetime(2026, 12, 10, 22, 30, tzinfo=dt.UTC)) == dt.date(2026, 12, 10)
     finally:
