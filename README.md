@@ -24,6 +24,7 @@
 - [How it works](#how-it-works)
 - [Install](#install)
 - [Configuration](#configuration)
+- [Add flights in the calendar](#add-flights-in-the-calendar)
 - [Actions](#actions)
 - [Entities](#entities)
 - [Events](#events)
@@ -34,6 +35,7 @@
 
 ## Features
 
+- One calendar, "Flights", where you add, edit and delete flights, and where you see them.
 - One device for each person, named "Anna flight" for a person called Anna.
 - A `device_tracker` that shows where the plane is while the person is in it.
 - Sensors for the status, the airports, the times, the delay, the progress, the terminal, the gate and the baggage belt.
@@ -48,7 +50,7 @@ In Flight does not send notifications. You write the automations.
 
 In Flight needs the [Flightradar24 integration](https://github.com/AlexandrErohin/home-assistant-flightradar24) for HACS. It uses only its entities, actions and events.
 
-1. You tell In Flight who flies which flight on which day.
+1. You tell In Flight who flies which flight on which day. You do it in the calendar or with an action.
 2. Three hours before departure, In Flight adds the flight to the tracked list of Flightradar24. If you gave only a date, the departure time is not known yet. Then In Flight asks Flightradar24 about the flight from three hours before the start of that day, reads the time, and stops tracking it until three hours before departure.
 3. In Flight reads the flight from the sensor `sensor.flightradar24_additional_tracked` and listens to its events.
 4. The data of each flight is kept for each person. Flightradar24 forgets a flight after arrival. In Flight does not.
@@ -82,9 +84,69 @@ The setup stops with the reason "Flightradar24 is missing" when the Flightradar2
 
 Only one In Flight entry is possible.
 
+## Add flights in the calendar
+
+In Flight has one calendar. Its entity is `calendar.in_flight` and its name is "Flights". It is the place for your flights. In Flight does not read any other calendar.
+
+To add a flight:
+
+1. Open **Calendar** in the sidebar and choose the calendar **Flights**.
+2. Add an event.
+3. Write the flight number in the title, for example `KL705`.
+4. Choose the day of the departure.
+5. Write who is on the flight in the description, for example `Anna`, or `both`.
+6. Save the event.
+
+The calendar does the same as the action `in_flight.add_flight` for each person.
+
+The rules:
+
+- The title can have more words, for example `KL705 Amsterdam to Lisbon`. In Flight uses the first word that looks like a flight number. A space inside the number is fine: `KL 705`.
+- The day is the day of the start of the event. It is read in the time zone of Home Assistant. A time of day is not used.
+- The description has the names of the people. A name is the name of the person or the id of the person, for example `Anna` or `anna`. Capitals and accents do not matter.
+- Separate the names with a comma, `&`, `+`, `/`, a new line, or the words `and` and `en`. The words `both`, `all` and `everyone` mean all people that In Flight follows.
+- The description can start with `People:`, for example `People: Anna, Erik`. In Flight then reads only that line.
+- If a name is not known, or the description is empty, In Flight adds nothing and shows an error with the names that it knows. It never guesses.
+- A flight cannot repeat.
+
+### What the calendar shows
+
+- One event for each flight, with all people on it.
+- The title is the flight number. When the airports are known, it is for example `KL705 AMS → LIS`.
+- The event is for the whole day until Flightradar24 shows the times. Then it runs from the departure to the arrival. It uses the best known times: real, then estimated, then scheduled.
+- The description lists the people, the airports, the status, the times, and the terminal, gate and baggage belt when they are known. The times are in the time zone of Home Assistant. The text is in English.
+- A flight stays in the calendar for 7 days after it ended.
+- A person that cleared a flight with `clear_current_flight` is not in the event any more. A flight that nobody follows is not shown.
+- The state of `calendar.in_flight` is `on` while an event is going on. This includes the whole day when the times are not known yet. The attributes are those of the flight that is under way, or else of the next flight.
+- If Flightradar24 is not available, the calendar is unavailable, like the other entities.
+
+### Edit and delete a flight
+
+- To change the day, move the event to another day. In Flight moves the flight for everyone on it.
+- To add or remove a person, change the line `People:` in the description. Keep at least one person.
+- To change the flight number, change the title.
+- To delete the flight, delete the event. The flight is forgotten for everyone on it. It is removed from Flightradar24 when nobody needs it.
+
+When Flightradar24 shows the times, the event changes from a whole day to a timed event. It keeps the same identity, so an edit that is open at that moment still changes the same flight.
+
+### The same with an action
+
+```yaml
+action: calendar.create_event
+target:
+  entity_id: calendar.in_flight
+data:
+  summary: KL705
+  description: both
+  start_date: "2026-12-14"
+  end_date: "2026-12-15"
+```
+
+`end_date` is the day after. Home Assistant has no action to delete an event. Delete it in the calendar.
+
 ## Actions
 
-All actions take a `person`. It must be one of the travelers that you chose. A flight is a flight number, for example `QR168`. Wrong input gives an error with a clear text.
+All actions take a `person`. It must be one of the travelers that you chose. A flight is a flight number, for example `QR168`. Wrong input gives an error with a clear text. The calendar and these actions change the same flights.
 
 Every action can return a response with what it did.
 
@@ -103,6 +165,12 @@ Notes:
 - Without a date, `add_flight` and `set_current_flight` need the flight to be in Flightradar24. They add it for a moment to find it.
 
 ## Entities
+
+In Flight has one calendar for all people:
+
+| Entity | State | Attributes |
+| --- | --- | --- |
+| `calendar.in_flight` | `on` while a flight is under way, else `off` | `message`, `all_day`, `start_time`, `end_time`, `location`, `description` of the flight that is under way, or else of the next flight |
 
 Each person has a device with these entities. The names below are for a person called Anna.
 
@@ -179,6 +247,24 @@ automation:
             {{ trigger.event.data.destination_city or trigger.event.data.destination }}.
 ```
 
+### An automation when a flight starts
+
+```yaml
+automation:
+  - alias: Tell the family that a flight started
+    triggers:
+      - trigger: calendar
+        event: start
+        entity_id: calendar.in_flight
+    conditions:
+      - condition: template
+        value_template: "{{ not trigger.calendar_event.all_day }}"
+    actions:
+      - action: notify.family
+        data:
+          message: "{{ trigger.calendar_event.summary }} has left."
+```
+
 ### A map card
 
 ```yaml
@@ -220,7 +306,8 @@ automation:
 
 ## Tips
 
-- Add a flight with a date when you know it. Add it without a date when you only know the number.
+- Add flights in the calendar. It is the easiest way, also from the Home Assistant app.
+- Add a flight with a date when you know it. Add it without a date when you only know the number. The calendar needs the date.
 - Use `set_current_flight` when a person is already on the way. It works for a flight that has left already.
 - A person with a connection can have all flights added. The earliest unfinished flight is the current one.
 - If a person is not on the flight after all, call `clear_current_flight`. Other people on the flight keep it.
@@ -229,6 +316,8 @@ automation:
 Known limits:
 
 - In Flight can only see flights that Flightradar24 knows.
+- The calendar needs a day for each flight. For a flight without a date, use the action `add_flight`.
+- The text in the event description is English only.
 - A cancelled flight is detected only when the Flightradar24 data has a status text with the word "cancel".
 - If the entity id of a person changes, its flights stay with the old id.
 
