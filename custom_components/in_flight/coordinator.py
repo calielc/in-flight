@@ -157,7 +157,10 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
             if number in needed:
                 continue
             if number in tracked:
-                if self._is_airborne(number, now) or not await self._fr24_set(const.FR24_REMOVE, number):
+                # A flight in the air stays for as long as somebody still follows it, however long it takes. When
+                # the last person has removed or cleared it, nobody needs it any more.
+                wanted = any(leg.flight == number for leg in self._active_legs(now))
+                if (wanted and self._is_airborne(number, now)) or not await self._fr24_set(const.FR24_REMOVE, number):
                     continue
             elif now - self.ours[number] < const.ADD_RETRY.total_seconds():
                 continue  # added a moment ago and not shown yet

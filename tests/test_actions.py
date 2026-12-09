@@ -194,3 +194,47 @@ async def test_actions_need_a_loaded_entry(hass: HomeAssistant) -> None:
     entry, _ = await setup_entry(hass)
     assert await hass.config_entries.async_unload(entry.entry_id)
     await fails(hass, "add_flight", "not_loaded", person=ANNA, flight="QR168", date="2026-12-11")
+
+
+async def test_a_flight_joined_after_take_off_is_in_the_air_without_an_altitude(hass: HomeAssistant) -> None:
+    """Flightradar24 may send no altitude, and the take-off event is missed when the flight is set later."""
+    _, fr24 = await setup_entry(hass)
+    far = make_flight(departure=ts(-1), time_real_departure=ts(-1), latitude=45.0, longitude=10.0)
+    fr24.offer(far)
+    assert (await call(hass, "set_current_flight", person=ANNA, flight="QR168"))["status"] == "in_air"
+    assert state(hass, "sensor.anna_current_flight_status") == "in_air"
+    assert 0 < int(state(hass, "sensor.anna_current_flight_progress")) < 99
+
+
+async def test_a_flight_just_after_the_gate_is_not_in_the_air_yet(hass: HomeAssistant) -> None:
+    _, fr24 = await setup_entry(hass)
+    # 5 minutes after the real departure, still on the ground: the position is the airport's.
+    fr24.offer(make_flight(departure=ts(minutes=-5), time_real_departure=ts(minutes=-5), latitude=25.0, longitude=51.0))
+    assert (await call(hass, "set_current_flight", person=ANNA, flight="QR168"))["status"] == "left_gate"
+
+
+async def test_a_flight_long_after_the_gate_is_in_the_air_even_without_a_position(hass: HomeAssistant) -> None:
+    _, fr24 = await setup_entry(hass)
+    fr24.offer(
+        make_flight(
+            departure=ts(minutes=-50),
+            time_real_departure=ts(minutes=-50),
+            latitude="N/A",
+            longitude="N/A",
+        )
+    )
+    assert (await call(hass, "set_current_flight", person=ANNA, flight="QR168"))["status"] == "in_air"
+
+
+async def test_a_flight_in_the_air_leaves_flightradar24_when_nobody_follows_it_any_more(hass: HomeAssistant) -> None:
+    _, fr24 = await setup_entry(hass)
+    fr24.offer(make_flight(departure=ts(-1), time_real_departure=ts(-1), altitude=35000, latitude=45.0, longitude=10.0))
+    await call(hass, "set_current_flight", person=ANNA, flight="QR168")
+    await call(hass, "set_current_flight", person=ERIK, flight="QR168")
+    # Anna removes it: Erik still follows, so it stays.
+    await call(hass, "remove_flight", person=ANNA, flight="QR168")
+    assert fr24.removed == []
+    # Erik clears it: nobody needs it, so it goes although it is in the air.
+    await call(hass, "clear_current_flight", person=ERIK)
+    assert fr24.removed == ["QR168"]
+    assert state(hass, "sensor.erik_current_flight_flight_number") == "unknown"

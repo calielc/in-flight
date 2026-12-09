@@ -225,12 +225,8 @@ async def test_long_flight_is_not_removed_while_in_the_air(hass: HomeAssistant, 
     assert fr24.removed == []
     assert "QF9" in {f["flight_number"] for f in fr24.tracked}
 
-    # The person clears it in the air: still not removed, until it has landed.
+    # The person clears it in the air: nobody follows it any more, so it leaves Flightradar24 at once.
     await call(hass, "clear_current_flight", person=ANNA)
-    await advance(hass, freezer, minutes=2)
-    assert fr24.removed == []
-    await fr24.update("QF9", time_real_arrival=ts(20, 10), altitude=0)
-    await advance(hass, freezer, minutes=2)
     assert fr24.removed == ["QF9"]
 
 

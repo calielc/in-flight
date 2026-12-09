@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import math
 from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
@@ -41,6 +42,17 @@ PLACE_FIELDS = {
     "baggage": "baggage",
 }
 NUMBER_PLACE_FIELDS = {"latitude", "longitude"}
+
+
+AIRBORNE_KM = 20  # this far from the departure airport, a plane that has left is in the air
+AIRBORNE_AFTER = 45 * 60  # this long after the real departure, it is in the air even without a position
+
+
+def distance_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    """The distance over the earth between two positions."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 12742 * math.asin(math.sqrt(a))
 
 
 def leg_key(person: str, flight: str, date: str) -> str:
@@ -170,6 +182,21 @@ class Leg:
 
     # ---- merging what Flightradar24 reports
 
+    def _looks_airborne(self, data: dict[str, Any], now: float) -> bool:
+        """Flightradar24 does not always send the altitude, and a flight added after take-off misses the event."""
+        if (altitude := as_number(data.get("altitude"))) and altitude > 0:
+            return True
+        departed = self.times.get("dep_real")
+        if departed is None:
+            return False
+        if now - departed > AIRBORNE_AFTER:
+            return True
+        latitude, longitude = as_number(data.get("latitude")), as_number(data.get("longitude"))
+        origin = self.places.get("origin", {})
+        if None in (latitude, longitude, origin.get("latitude"), origin.get("longitude")):
+            return False
+        return distance_km(latitude, longitude, origin["latitude"], origin["longitude"]) > AIRBORNE_KM
+
     def update_from(self, data: dict[str, Any], now: float) -> bool:
         """Take over what a Flightradar24 flight (or event) reports. True when something changed."""
         before = self.to_dict()
@@ -194,7 +221,7 @@ class Leg:
         if (arrived := self.times.get("arr_real")) is not None:
             self.landed_at = self.landed_at or arrived
             self.airborne = False
-        elif self.landed_at is None and (altitude := as_number(data.get("altitude"))) and altitude > 0:
+        elif self.landed_at is None and self._looks_airborne(data, now):
             self.airborne = True
         if self.cancelled_at is None and is_cancelled(data):
             self.cancelled_at = int(now)
