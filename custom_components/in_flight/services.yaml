@@ -1,0 +1,51 @@
+add_flight:
+  fields:
+    person:
+      required: true
+      selector:
+        entity:
+          domain: person
+    flight:
+      required: true
+      example: QR168
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+remove_flight:
+  fields:
+    person:
+      required: true
+      selector:
+        entity:
+          domain: person
+    flight:
+      required: true
+      example: QR168
+      selector:
+        text:
+    date:
+      required: false
+      selector:
+        date:
+set_current_flight:
+  fields:
+    person:
+      required: true
+      selector:
+        entity:
+          domain: person
+    flight:
+      required: true
+      example: QR168
+      selector:
+        text:
+clear_current_flight:
+  fields:
+    person:
+      required: true
+      selector:
+        entity:
+          domain: person
