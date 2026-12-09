@@ -63,4 +63,7 @@ def test_actions_and_entities_are_translated() -> None:
     for name, action in actions.items():
         assert set(action["fields"]) == set(EN["services"][name]["fields"])
     assert {description.translation_key for description in SENSORS} == set(EN["entity"]["sensor"])
+    assert set(EN["entity"]["calendar"]) == {"flights"}
+    icons = json.loads((COMPONENT / "icons.json").read_text(encoding="utf-8"))["entity"]
+    assert set(icons["calendar"]) == set(EN["entity"]["calendar"])
     assert set(EN["entity"]["sensor"]["status"]["state"]) == set(SENSORS[1].options)
