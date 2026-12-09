@@ -36,7 +36,7 @@
 ## Features
 
 - One calendar, "Flights", where you add, edit and delete flights, and where you see them.
-- One device for each person, named "Anna flight" for a person called Anna.
+- One device for each person, named "Anna current flight" for a person called Anna.
 - A `device_tracker` that shows where the plane is while the person is in it.
 - Sensors for the status, the airports, the times, the delay, the progress, the terminal, the gate and the baggage belt.
 - Events when the plane leaves the gate, takes off, lands and reaches the gate, and when the arrival time moves.
