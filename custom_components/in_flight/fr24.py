@@ -38,7 +38,7 @@ def clean(value: Any) -> Any:
 
 
 def normalize_number(value: Any) -> str:
-    """"qr 168" -> "QR168"."""
+    """ "qr 168" -> "QR168"."""
     return str(value or "").strip().upper().replace(" ", "")
 
 
