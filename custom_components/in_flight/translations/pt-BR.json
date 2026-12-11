@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Escolha as pessoas",
+        "description": "Escolha as pessoas que viajam de avião. O In Flight acompanha os voos delas com a integração Flightradar24.",
+        "data": {
+          "persons": "Pessoas a acompanhar"
+        },
+        "data_description": {
+          "persons": "Cada pessoa recebe um dispositivo com rastreador e sensores de voo."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Escolha pelo menos uma pessoa."
+    },
+    "abort": {
+      "flightradar24_missing": "A integração Flightradar24 não está instalada. Instale-a com o HACS e adicione-a primeiro.",
+      "single_instance_allowed": "O In Flight já está configurado. Só é possível uma entrada."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Altere as pessoas",
+        "data": {
+          "persons": "Pessoas a acompanhar"
+        },
+        "data_description": {
+          "persons": "Cada pessoa recebe um dispositivo com rastreador e sensores de voo."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Escolha pelo menos uma pessoa."
+    }
+  },
+  "device": {
+    "traveler": {
+      "name": "Voo atual de {name}"
+    }
+  },
+  "entity": {
+    "calendar": {
+      "flights": {
+        "name": "Voos"
+      }
+    },
+    "sensor": {
+      "flight_number": {
+        "name": "Número do voo"
+      },
+      "origin": {
+        "name": "Origem"
+      },
+      "destination": {
+        "name": "Destino"
+      },
+      "departure": {
+        "name": "Partida"
+      },
+      "arrival": {
+        "name": "Chegada"
+      },
+      "delay": {
+        "name": "Atraso"
+      },
+      "progress": {
+        "name": "Progresso"
+      },
+      "terminal": {
+        "name": "Terminal"
+      },
+      "gate": {
+        "name": "Portão"
+      },
+      "baggage_belt": {
+        "name": "Esteira de bagagem"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "scheduled": "Programado",
+          "left_gate": "Saiu do portão",
+          "in_air": "No ar",
+          "landed": "Pousou",
+          "arrived": "No portão",
+          "cancelled": "Cancelado"
+        }
+      }
+    }
+  },
+  "services": {
+    "add_flight": {
+      "name": "Adicionar voo",
+      "description": "Adiciona um voo para uma pessoa. Ele é acompanhado a partir de três horas antes da partida.",
+      "fields": {
+        "person": {
+          "name": "Pessoa",
+          "description": "A pessoa no voo. Deve ser uma das pessoas acompanhadas."
+        },
+        "flight": {
+          "name": "Voo",
+          "description": "O número do voo, por exemplo QR168."
+        },
+        "date": {
+          "name": "Data",
+          "description": "A data da partida. Deixe vazio para usar o próximo voo que o Flightradar24 conhece em 36 horas."
+        }
+      }
+    },
+    "remove_flight": {
+      "name": "Remover voo",
+      "description": "Remove um voo de uma pessoa.",
+      "fields": {
+        "person": {
+          "name": "Pessoa",
+          "description": "A pessoa no voo. Deve ser uma das pessoas acompanhadas."
+        },
+        "flight": {
+          "name": "Voo",
+          "description": "O número do voo, por exemplo QR168."
+        },
+        "date": {
+          "name": "Data",
+          "description": "A data da partida. Só é necessária se a pessoa tiver o voo em mais de uma data."
+        }
+      }
+    },
+    "set_current_flight": {
+      "name": "Definir voo atual",
+      "description": "Acompanha um voo agora. Ele substitui o voo atual da pessoa.",
+      "fields": {
+        "person": {
+          "name": "Pessoa",
+          "description": "A pessoa no voo. Deve ser uma das pessoas acompanhadas."
+        },
+        "flight": {
+          "name": "Voo",
+          "description": "O número do voo, por exemplo QR168."
+        }
+      }
+    },
+    "clear_current_flight": {
+      "name": "Limpar voo atual",
+      "description": "Para de acompanhar o voo atual de uma pessoa. As outras pessoas no voo o mantêm.",
+      "fields": {
+        "person": {
+          "name": "Pessoa",
+          "description": "A pessoa no voo. Deve ser uma das pessoas acompanhadas."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_traveler": {
+      "message": "{person} não é acompanhada pelo In Flight. Adicione a pessoa nas opções da integração."
+    },
+    "invalid_flight": {
+      "message": "“{flight}” não é um número de voo como QR168."
+    },
+    "date_in_past": {
+      "message": "A data {date} está no passado."
+    },
+    "flightradar24_not_ready": {
+      "message": "A integração Flightradar24 não está disponível."
+    },
+    "flightradar24_refused": {
+      "message": "O Flightradar24 não aceitou o voo {flight}."
+    },
+    "flight_not_found": {
+      "message": "O Flightradar24 não conhece o voo {flight}."
+    },
+    "flight_too_far": {
+      "message": "O Flightradar24 não mostra nenhum voo {flight} em andamento ou que parta em 36 horas. Informe uma data."
+    },
+    "leg_not_found": {
+      "message": "{person} não tem o voo {flight}."
+    },
+    "several_dates": {
+      "message": "O voo {flight} está em várias datas ({dates}). Informe uma data."
+    },
+    "no_flight_number": {
+      "message": "“{title}” não tem número de voo. Escreva o número do voo no título, por exemplo KL705."
+    },
+    "no_person": {
+      "message": "Escreva na descrição quem está no voo, por exemplo “Anna” ou “both”. As pessoas são: {people}."
+    },
+    "unknown_person": {
+      "message": "“{name}” não é uma das pessoas que o In Flight acompanha. As pessoas são: {people}."
+    },
+    "ambiguous_person": {
+      "message": "“{name}” corresponde a mais de uma pessoa. Use o nome completo. As pessoas são: {people}."
+    },
+    "event_not_found": {
+      "message": "O voo {uid} não está mais no calendário. Recarregue o calendário."
+    },
+    "repeat_not_supported": {
+      "message": "Um voo não pode se repetir. Adicione cada voo no seu próprio dia."
+    },
+    "not_loaded": {
+      "message": "O In Flight não está configurado."
+    }
+  }
+}

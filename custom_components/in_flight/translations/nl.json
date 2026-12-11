@@ -1,0 +1,206 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Kies de personen",
+        "description": "Kies de personen die met het vliegtuig reizen. In Flight volgt hun vluchten met de Flightradar24-integratie.",
+        "data": {
+          "persons": "Te volgen personen"
+        },
+        "data_description": {
+          "persons": "Elke persoon krijgt een apparaat met een tracker en vluchtsensoren."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Kies minstens één persoon."
+    },
+    "abort": {
+      "flightradar24_missing": "De Flightradar24-integratie is niet geïnstalleerd. Installeer die eerst met HACS en voeg hem toe.",
+      "single_instance_allowed": "In Flight is al ingesteld. Er is maar één item mogelijk."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Wijzig de personen",
+        "data": {
+          "persons": "Te volgen personen"
+        },
+        "data_description": {
+          "persons": "Elke persoon krijgt een apparaat met een tracker en vluchtsensoren."
+        }
+      }
+    },
+    "error": {
+      "no_persons": "Kies minstens één persoon."
+    }
+  },
+  "device": {
+    "traveler": {
+      "name": "Huidige vlucht van {name}"
+    }
+  },
+  "entity": {
+    "calendar": {
+      "flights": {
+        "name": "Vluchten"
+      }
+    },
+    "sensor": {
+      "flight_number": {
+        "name": "Vluchtnummer"
+      },
+      "origin": {
+        "name": "Vertrekplaats"
+      },
+      "destination": {
+        "name": "Bestemming"
+      },
+      "departure": {
+        "name": "Vertrek"
+      },
+      "arrival": {
+        "name": "Aankomst"
+      },
+      "delay": {
+        "name": "Vertraging"
+      },
+      "progress": {
+        "name": "Voortgang"
+      },
+      "terminal": {
+        "name": "Terminal"
+      },
+      "gate": {
+        "name": "Gate"
+      },
+      "baggage_belt": {
+        "name": "Bagageband"
+      },
+      "status": {
+        "name": "Status",
+        "state": {
+          "scheduled": "Gepland",
+          "left_gate": "Van de gate vertrokken",
+          "in_air": "In de lucht",
+          "landed": "Geland",
+          "arrived": "Bij de gate",
+          "cancelled": "Geannuleerd"
+        }
+      }
+    }
+  },
+  "services": {
+    "add_flight": {
+      "name": "Vlucht toevoegen",
+      "description": "Voegt een vlucht toe voor een persoon. Hij wordt gevolgd vanaf drie uur voor vertrek.",
+      "fields": {
+        "person": {
+          "name": "Persoon",
+          "description": "De persoon op de vlucht. Dit moet een van de gevolgde personen zijn."
+        },
+        "flight": {
+          "name": "Vlucht",
+          "description": "Het vluchtnummer, bijvoorbeeld QR168."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "De datum van vertrek. Laat leeg voor de eerstvolgende vlucht die Flightradar24 kent binnen 36 uur."
+        }
+      }
+    },
+    "remove_flight": {
+      "name": "Vlucht verwijderen",
+      "description": "Verwijdert een vlucht van een persoon.",
+      "fields": {
+        "person": {
+          "name": "Persoon",
+          "description": "De persoon op de vlucht. Dit moet een van de gevolgde personen zijn."
+        },
+        "flight": {
+          "name": "Vlucht",
+          "description": "Het vluchtnummer, bijvoorbeeld QR168."
+        },
+        "date": {
+          "name": "Datum",
+          "description": "De datum van vertrek. Alleen nodig als de persoon de vlucht op meer dan één datum heeft."
+        }
+      }
+    },
+    "set_current_flight": {
+      "name": "Huidige vlucht instellen",
+      "description": "Volgt nu een vlucht. Die vervangt de huidige vlucht van de persoon.",
+      "fields": {
+        "person": {
+          "name": "Persoon",
+          "description": "De persoon op de vlucht. Dit moet een van de gevolgde personen zijn."
+        },
+        "flight": {
+          "name": "Vlucht",
+          "description": "Het vluchtnummer, bijvoorbeeld QR168."
+        }
+      }
+    },
+    "clear_current_flight": {
+      "name": "Huidige vlucht wissen",
+      "description": "Stopt met het volgen van de huidige vlucht van een persoon. Andere personen op de vlucht houden hem.",
+      "fields": {
+        "person": {
+          "name": "Persoon",
+          "description": "De persoon op de vlucht. Dit moet een van de gevolgde personen zijn."
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_a_traveler": {
+      "message": "{person} wordt niet gevolgd door In Flight. Voeg de persoon toe in de opties van de integratie."
+    },
+    "invalid_flight": {
+      "message": "“{flight}” is geen vluchtnummer zoals QR168."
+    },
+    "date_in_past": {
+      "message": "De datum {date} ligt in het verleden."
+    },
+    "flightradar24_not_ready": {
+      "message": "De Flightradar24-integratie is niet beschikbaar."
+    },
+    "flightradar24_refused": {
+      "message": "Flightradar24 heeft de vlucht {flight} niet geaccepteerd."
+    },
+    "flight_not_found": {
+      "message": "Flightradar24 kent de vlucht {flight} niet."
+    },
+    "flight_too_far": {
+      "message": "Flightradar24 toont geen vlucht {flight} die onderweg is of binnen 36 uur vertrekt. Geef een datum op."
+    },
+    "leg_not_found": {
+      "message": "{person} heeft geen vlucht {flight}."
+    },
+    "several_dates": {
+      "message": "De vlucht {flight} staat op meerdere datums ({dates}). Geef een datum op."
+    },
+    "no_flight_number": {
+      "message": "“{title}” bevat geen vluchtnummer. Schrijf het vluchtnummer in de titel, bijvoorbeeld KL705."
+    },
+    "no_person": {
+      "message": "Schrijf in de beschrijving wie er meevliegt, bijvoorbeeld “Anna” of “both”. De personen zijn: {people}."
+    },
+    "unknown_person": {
+      "message": "“{name}” is geen van de personen die In Flight volgt. De personen zijn: {people}."
+    },
+    "ambiguous_person": {
+      "message": "“{name}” past bij meer dan één persoon. Gebruik de volledige naam. De personen zijn: {people}."
+    },
+    "event_not_found": {
+      "message": "De vlucht {uid} staat niet meer in de agenda. Laad de agenda opnieuw."
+    },
+    "repeat_not_supported": {
+      "message": "Een vlucht kan zich niet herhalen. Voeg elke vlucht op de eigen dag toe."
+    },
+    "not_loaded": {
+      "message": "In Flight is niet ingesteld."
+    }
+  }
+}

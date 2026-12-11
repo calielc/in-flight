@@ -1,0 +1,27 @@
+{
+  "entity": {
+    "calendar": {
+      "flights": {"default": "mdi:airplane-clock"}
+    },
+    "device_tracker": {
+      "traveler": {"default": "mdi:airplane"}
+    },
+    "sensor": {
+      "flight_number": {"default": "mdi:airplane"},
+      "status": {"default": "mdi:airplane-marker"},
+      "origin": {"default": "mdi:airplane-takeoff"},
+      "destination": {"default": "mdi:airplane-landing"},
+      "delay": {"default": "mdi:clock-alert-outline"},
+      "progress": {"default": "mdi:progress-helper"},
+      "terminal": {"default": "mdi:office-building"},
+      "gate": {"default": "mdi:gate"},
+      "baggage_belt": {"default": "mdi:bag-suitcase"}
+    }
+  },
+  "services": {
+    "add_flight": {"service": "mdi:airplane-plus"},
+    "remove_flight": {"service": "mdi:airplane-remove"},
+    "set_current_flight": {"service": "mdi:airplane-marker"},
+    "clear_current_flight": {"service": "mdi:airplane-off"}
+  }
+}
