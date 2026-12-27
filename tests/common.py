@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import datetime as dt
 from typing import Any
 
@@ -87,6 +88,7 @@ class FakeFlightradar24:
         self.attempts: list[str] = []  # every add or remove that was asked for, also the refused ones
         self.hold = False  # when set, a flight shows up only after release()
         self.held: list[dict[str, Any]] = []
+        self.gate: asyncio.Barrier | None = None  # when set, adds and removes wait for each other
 
     def install(self) -> None:
         self.hass.states.async_set(FR24_ADD, "")
@@ -104,6 +106,8 @@ class FakeFlightradar24:
     async def _set_value(self, call: ServiceCall) -> None:
         number = call.data["value"]
         self.attempts.append(number)
+        if self.gate:
+            await self.gate.wait()
         if self.refuse:
             raise ValueError("no")
         if call.data["entity_id"] == FR24_ADD:

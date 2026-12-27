@@ -154,8 +154,8 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
                 self.ours.setdefault(number, int(now))
                 changed = True
         for number in list(self.ours):
-            if number in needed:
-                continue
+            if number in needed or number not in self.ours:
+                continue  # an action can have removed it while this waited for Flightradar24
             if number in tracked:
                 # A flight in the air stays for as long as somebody still follows it, however long it takes. When
                 # the last person has removed or cleared it, nobody needs it any more.
@@ -164,7 +164,7 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
                     continue
             elif now - self.ours[number] < const.ADD_RETRY.total_seconds():
                 continue  # added a moment ago and not shown yet
-            del self.ours[number]
+            self.ours.pop(number, None)
             changed = True
         if changed:
             await self.async_save()
@@ -324,7 +324,7 @@ class InFlightCoordinator(DataUpdateCoordinator[None]):
         """Stop tracking a flight that this integration added and that turned out useless."""
         if number in self.ours and not self._is_airborne(number, now_ts()):
             await self._fr24_set(const.FR24_REMOVE, number)
-            del self.ours[number]
+            self.ours.pop(number, None)  # the sync of every minute can have removed it already
             await self.async_save()
 
     @staticmethod
