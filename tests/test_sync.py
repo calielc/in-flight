@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import asyncio
 import logging
+from collections.abc import Coroutine
+from typing import Any
 
 import pytest
 from freezegun.api import FrozenDateTimeFactory
@@ -11,7 +14,7 @@ from homeassistant.helpers import device_registry as dr
 
 from custom_components.in_flight.const import CONF_PERSONS, DOMAIN, FR24_TRACKED, STORAGE_KEY
 
-from .common import START, advance, call, make_flight, setup_entry, state, ts
+from .common import START, FakeFlightradar24, advance, call, make_flight, setup_entry, state, ts
 
 ANNA = "person.anna"
 
@@ -83,6 +86,45 @@ async def test_forgets_an_added_flight_that_flightradar24_dropped(
     await advance(hass, freezer, minutes=15)
     assert entry.runtime_data.ours == {}
     assert fr24.removed == []  # there was nothing left to remove
+
+
+async def _overlap(fr24: FakeFlightradar24, *jobs: Coroutine[Any, Any, None]) -> None:
+    """Run the jobs so that all of them wait for Flightradar24 at the same moment."""
+    fr24.gate = asyncio.Barrier(len(jobs))
+    await asyncio.gather(*jobs)
+
+
+async def test_two_syncs_can_remove_the_same_flight(hass: HomeAssistant) -> None:
+    entry, fr24 = await setup_entry(hass)
+    coordinator = entry.runtime_data
+    fr24.tracked.append(make_flight())
+    fr24.publish()
+    coordinator.ours["QR168"] = ts()
+    await _overlap(fr24, coordinator.async_sync(), coordinator.async_sync())
+    assert coordinator.ours == {}
+    assert fr24.tracked == []
+
+
+async def test_a_sync_skips_a_flight_that_another_sync_forgot(hass: HomeAssistant) -> None:
+    entry, fr24 = await setup_entry(hass)
+    coordinator = entry.runtime_data
+    fr24.tracked.append(make_flight())
+    fr24.publish()
+    # Flightradar24 dropped KL705 by itself, so it is forgotten without asking for anything.
+    coordinator.ours.update({"QR168": ts(), "KL705": ts(-1)})
+    await _overlap(fr24, coordinator.async_sync(), coordinator.async_sync())
+    assert coordinator.ours == {}
+
+
+async def test_a_look_up_can_release_a_flight_that_a_sync_removes(hass: HomeAssistant) -> None:
+    entry, fr24 = await setup_entry(hass)
+    coordinator = entry.runtime_data
+    fr24.tracked.append(make_flight())
+    fr24.publish()
+    coordinator.ours["QR168"] = ts()
+    # The one that asks last is done first, so the sync forgets the flight while the look-up still waits.
+    await _overlap(fr24, coordinator._async_release("QR168"), coordinator.async_sync())
+    assert coordinator.ours == {}
 
 
 async def test_every_change_is_saved_at_once(hass: HomeAssistant, hass_storage: dict) -> None:
